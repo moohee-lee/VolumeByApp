@@ -51,7 +51,7 @@ private struct MixerPanel: View {
             HStack {
                 VStack(alignment: .leading, spacing: 4) {
                     Text("VolumeByApp").font(.title2.bold())
-                    Label(mixer.outputName ?? "출력 기기 확인 중", systemImage: "hifispeaker")
+                    Label(mixer.outputName ?? String(localized: "Detecting output…"), systemImage: "hifispeaker")
                         .lineLimit(1).foregroundStyle(.secondary)
                 }
                 Spacer()
@@ -59,17 +59,17 @@ private struct MixerPanel: View {
                     mixer.reset()
                     bridge.reset()
                 } label: {
-                    Label("전체 초기화", systemImage: "arrow.counterclockwise")
+                    Label("Reset All", systemImage: "arrow.counterclockwise")
                 }
                 .disabled(mixer.levels.values.isEmpty && bridge.tabs.allSatisfy { $0.level == 100 })
-                .help("저장한 앱 설정과 연결된 모든 탭의 볼륨을 원래대로 되돌립니다.")
+                .help("Reset saved app volumes and all connected tabs.")
             }
             .padding(16)
             Divider()
             HStack {
-                Text("100% = 시스템 볼륨 그대로").font(.callout).foregroundStyle(.secondary)
+                Text("100% = system volume").font(.callout).foregroundStyle(.secondary)
                 Spacer()
-                Toggle("모든 앱", isOn: $showAll).toggleStyle(.switch).controlSize(.small)
+                Toggle("All Apps", isOn: $showAll).toggleStyle(.switch).controlSize(.small)
             }
             .padding(.horizontal, 16).padding(.vertical, 10)
             if let error = mixer.error {
@@ -80,8 +80,8 @@ private struct MixerPanel: View {
                 LazyVStack(spacing: 8) {
                     if rows.isEmpty {
                         ContentUnavailableView(
-                            "재생 중인 앱이 없습니다", systemImage: "waveform",
-                            description: Text("소리를 재생하거나 ‘모든 앱’을 켜서\n볼륨을 미리 설정하세요.")
+                            "No audio playing", systemImage: "waveform",
+                            description: Text("Play some audio or turn on All Apps to set volumes in advance.")
                         )
                         .frame(minHeight: 160)
                     }
@@ -100,15 +100,17 @@ private struct MixerPanel: View {
                 Button {
                     showSetup.toggle()
                 } label: {
-                    Label(showSetup ? "연결 안내 닫기" : "브라우저 연결", systemImage: "puzzlepiece.extension")
+                    Label(
+                        showSetup ? String(localized: "Close Setup") : String(localized: "Connect Browser"),
+                        systemImage: "puzzlepiece.extension")
                 }
                 if bridge.error != nil {
-                    Text("연결 오류").foregroundStyle(.red)
+                    Text("Connection error").foregroundStyle(.red)
                 } else if !bridge.connected.isEmpty {
-                    Text("탭 \(bridge.tabs.count)개").foregroundStyle(.secondary)
+                    Text("Tabs: \(bridge.tabs.count)").foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("종료") { NSApp.terminate(nil) }.keyboardShortcut("q")
+                Button("Quit") { NSApp.terminate(nil) }.keyboardShortcut("q")
             }.buttonStyle(.borderless).padding(.horizontal, 16).padding(.vertical, 12)
         }
         .frame(width: 388)
@@ -138,9 +140,9 @@ private struct MixerPanel: View {
                 }
             }
             if let failure = mixer.failures[app.id] {
-                Text("\(failure) · 시스템 설정 > 개인정보 보호 및 보안에서 시스템 오디오 녹음 권한을 확인하세요.")
+                Text("\(failure) Check system audio recording access in System Settings → Privacy & Security.")
                     .font(.callout).fixedSize(horizontal: false, vertical: true)
-                Button("다시 시도") { mixer.change(app.id, to: mixer.levels[app.id], retry: true) }
+                Button("Retry") { mixer.change(app.id, to: mixer.levels[app.id], retry: true) }
             }
             if !tabs.isEmpty {
                 Divider()
@@ -148,7 +150,7 @@ private struct MixerPanel: View {
                     if !collapsed.insert(app.id).inserted { collapsed.remove(app.id) }
                 } label: {
                     Label(
-                        "미디어 탭 \(tabs.count)개 · 앱 볼륨 기준",
+                        "Media tabs: \(tabs.count) · Relative to app volume",
                         systemImage: collapsed.contains(app.id) ? "chevron.right" : "chevron.down")
                 }.buttonStyle(.borderless).font(.callout)
                 if !collapsed.contains(app.id) {
@@ -176,7 +178,7 @@ private struct LevelRow: View {
             HStack(spacing: 6) {
                 Text(name).font(.headline).lineLimit(1).help(name)
                 if playing {
-                    Image(systemName: "waveform").foregroundStyle(.tint).accessibilityLabel("재생 중")
+                    Image(systemName: "waveform").foregroundStyle(.tint).accessibilityLabel("Playing")
                 }
                 Spacer()
                 Text("\(level)%").monospacedDigit().foregroundStyle(.secondary)
@@ -193,19 +195,33 @@ private struct LevelRow: View {
                     Image(systemName: level == 0 ? "speaker.slash.fill" : "speaker.wave.2.fill")
                         .frame(width: 22, height: 22)
                 }
-                .help(level == 0 ? "음소거 해제" : "음소거")
-                .accessibilityLabel("\(name) \(level == 0 ? "음소거 해제" : "음소거")")
+                .help(level == 0 ? Text("Unmute") : Text("Mute"))
+                .accessibilityLabel(level == 0 ? Text("Unmute \(name)") : Text("Mute \(name)"))
                 Slider(
                     value: Binding(get: { Double(level) }, set: { change(Int($0.rounded())) }),
                     in: 0...100, step: 1
                 )
-                .accessibilityLabel("\(name) 볼륨").accessibilityValue("\(level)%")
+                .accessibilityLabel("Volume for \(name)").accessibilityValue("\(level)%")
                 Button {
                     change(100)
                 } label: {
                     Image(systemName: "arrow.counterclockwise").frame(width: 22, height: 22)
-                }.disabled(level == 100).help("원래 볼륨으로").accessibilityLabel("\(name) 초기화")
+                }.disabled(level == 100).help("Reset volume").accessibilityLabel("Reset \(name)")
             }.buttonStyle(.borderless)
+        }
+    }
+}
+
+// Update the unpacked extension in place so the browser keeps its registered path.
+func installExtension(from source: URL, to folder: URL) throws {
+    let manager = FileManager.default
+    try manager.createDirectory(at: folder, withIntermediateDirectories: true)
+    for file in try manager.contentsOfDirectory(at: source, includingPropertiesForKeys: [.isDirectoryKey]) {
+        let destination = folder.appendingPathComponent(file.lastPathComponent)
+        if try file.resourceValues(forKeys: [.isDirectoryKey]).isDirectory == true {
+            try installExtension(from: file, to: destination)
+        } else {
+            try Data(contentsOf: file).write(to: destination, options: .atomic)
         }
     }
 }
@@ -228,13 +244,9 @@ private struct BrowserSetup: View {
                     for: .applicationSupportDirectory, in: .userDomainMask,
                     appropriateFor: nil, create: true)
                 folder = support.appendingPathComponent("VolumeByApp/Chromium")
-                try manager.createDirectory(at: folder, withIntermediateDirectories: true)
-                for file in try manager.contentsOfDirectory(at: source, includingPropertiesForKeys: nil) {
-                    try Data(contentsOf: file).write(
-                        to: folder.appendingPathComponent(file.lastPathComponent), options: .atomic)
-                }
+                try installExtension(from: source, to: folder)
             }
-            folderError = NSWorkspace.shared.open(folder) ? nil : "폴더를 열지 못했습니다."
+            folderError = NSWorkspace.shared.open(folder) ? nil : String(localized: "Could not open the folder.")
         } catch {
             folderError = error.localizedDescription
         }
@@ -243,20 +255,24 @@ private struct BrowserSetup: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             if let error = bridge.error {
-                Text("로컬 연결 실패: \(error)")
-                Button("재시도") { bridge.start() }
+                Text("Local connection failed: \(error)")
+                Button("Retry") { bridge.start() }
             } else {
+                if bridge.connected.isEmpty {
+                    Text("Connect the extension").font(.headline)
+                } else {
+                    Text("Connected: \(bridge.connected.map(\.name).sorted().formatted())").font(.headline)
+                }
                 Text(
-                    bridge.connected.isEmpty
-                        ? "확장 프로그램 연결" : "연결됨: " + bridge.connected.map(\.name).sorted().joined(separator: ", ")
-                ).font(.headline)
-                Text("Chrome·Edge는 확장 관리의 개발자 모드에서 아래 폴더를 ‘압축 해제된 확장 프로그램’으로 로드하세요.")
-                Text("Safari는 설정 > 개발자에서 서명되지 않은 확장을 허용한 뒤 확장 프로그램에서 VolumeByApp을 켜세요.")
-                Text("확장 아이콘을 눌러 연결 코드를 붙여넣고 사이트 접근을 허용한 다음, 기존 탭을 새로고침하세요.")
+                    "Chrome or Edge: Enable Developer mode in Extensions, then use Load unpacked to select the folder below."
+                )
+                Text(
+                    "Safari: Allow unsigned extensions in Settings → Developer, then enable VolumeByApp in Extensions.")
+                Text("Click the extension, paste the code, allow site access, then reload your tabs.")
                 if let folderError { Text(folderError).foregroundStyle(.red) }
                 HStack {
-                    Button("확장 폴더 열기", action: openExtension)
-                    Button(copied ? "복사됨" : "연결 코드 복사") {
+                    Button("Open Extension Folder", action: openExtension)
+                    Button(copied ? String(localized: "Copied") : String(localized: "Copy Pairing Code")) {
                         NSPasteboard.general.clearContents()
                         copied = NSPasteboard.general.setString(bridge.pairingCode, forType: .string)
                     }

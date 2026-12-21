@@ -1,0 +1,18 @@
+{
+  "language": { "message": "en" },
+  "description": { "message": "Adjust the volume of individual media tabs from the Mac menu bar." },
+  "actionTitle": { "message": "Connect VolumeByApp" },
+  "instructions": { "message": "In the Mac menu bar, choose VolumeByApp → Connect Browser → Copy Pairing Code." },
+  "pasteCode": { "message": "Paste pairing code" },
+  "connect": { "message": "Connect" },
+  "disconnect": { "message": "Disconnect" },
+  "siteAccess": { "message": "Allow site access and reload open tabs. The extension sends media tab IDs, titles and playback status to this Mac only." },
+  "unpaired": { "message": "Pairing code required" },
+  "invalid": { "message": "The pairing code does not match." },
+  "offline": { "message": "Open VolumeByApp to reconnect automatically." },
+  "connecting": { "message": "Connecting…" },
+  "verified": { "message": "Checking connection…" },
+  "ready": { "message": "Connected · Media tabs: $count$", "placeholders": { "count": { "content": "$1" } } },
+  "mediaTab": { "message": "Media tab $id$", "placeholders": { "id": { "content": "$1" } } },
+  "extensionError": { "message": "Extension error: $error$", "placeholders": { "error": { "content": "$1" } } }
+}

@@ -22,7 +22,7 @@ enum Browser: String, Codable {
         case .edge: return "Edge"
         case .safari: return "Safari"
         case .brave: return "Brave"
-        case .other: return "기타 브라우저"
+        case .other: return String(localized: "Other browser")
         }
     }
 }

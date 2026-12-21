@@ -1,0 +1,1 @@
+"NSAudioCaptureUsageDescription" = "VolumeByApp needs access to the selected app’s audio to adjust its volume on this Mac. Audio is never saved or transmitted.";

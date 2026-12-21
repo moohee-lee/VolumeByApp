@@ -1,0 +1,18 @@
+{
+  "language": { "message": "ja" },
+  "description": { "message": "Macのメニューバーからメディアタブごとに音量を調節します。" },
+  "actionTitle": { "message": "VolumeByAppに接続" },
+  "instructions": { "message": "Macのメニューバーで「VolumeByApp」→「ブラウザを接続」→「接続コードをコピー」を選びます。" },
+  "pasteCode": { "message": "接続コードを貼り付ける" },
+  "connect": { "message": "接続" },
+  "disconnect": { "message": "接続を解除" },
+  "siteAccess": { "message": "サイトへのアクセスを許可し、開いているタブを再読み込みしてください。メディアタブのID、タイトル、再生状態はこのMacのアプリにのみ送信されます。" },
+  "unpaired": { "message": "接続コードが必要です" },
+  "invalid": { "message": "接続コードが一致しません。" },
+  "offline": { "message": "アプリを起動すると自動的に再接続します。" },
+  "connecting": { "message": "接続中…" },
+  "verified": { "message": "接続を確認中…" },
+  "ready": { "message": "接続済み · メディアタブ：$count$件", "placeholders": { "count": { "content": "$1" } } },
+  "mediaTab": { "message": "メディアタブ $id$", "placeholders": { "id": { "content": "$1" } } },
+  "extensionError": { "message": "拡張機能のエラー：$error$", "placeholders": { "error": { "content": "$1" } } }
+}

@@ -1,18 +1,22 @@
 # VolumeByApp
 
-Mac 메뉴 막대에서 **앱마다, 브라우저 탭마다 볼륨을 따로** 조절하세요. 온라인 강의는 그대로 두고 옆 탭에서 재생 중인 음악만 줄일 수 있습니다.
+**English** · [한국어](README.ko.md) · [简体中文](README.zh-CN.md) · [日本語](README.ja.md)
 
-| 앱별 볼륨 | Chrome·Edge·Safari 탭별 볼륨 |
+Control the volume of **individual apps and browser tabs** from the Mac menu bar. Turn down the music in one tab without touching the lecture playing in the next.
+
+| Per-app volume | Per-tab volume in Chrome, Edge and Safari |
 | :---: | :---: |
-| <img src="docs/screenshots/apps.png" width="370" alt="음악은 35%, Chrome은 80%, QuickTime Player는 음소거, Safari는 기본값 100%로 설정한 화면"> | <img src="docs/screenshots/tabs.png" width="370" alt="Chrome 아래에서 피아노 음악 탭은 30%, 온라인 강의 탭은 100%로 설정한 화면"> |
+| <img src="docs/screenshots/en/apps.png" width="370" alt="Chrome at 80%, Music at 35%, QuickTime Player muted and Safari at the default 100%"> | <img src="docs/screenshots/en/tabs.png" width="370" alt="Two Chrome tabs with piano music at 30% and a Swift course at 100%"> |
 
-스크린샷은 예시 앱과 탭을 넣어 촬영했습니다. **앱별 조절만 필요하다면 브라우저 확장은 설치하지 않아도 됩니다.**
+The screenshots use example apps and tabs. **You only need the browser extension for per-tab controls.**
 
-## 1. 설치하고 실행하기
+The app follows your macOS language, and the extension follows your browser language. Both support English, Korean, Simplified Chinese and Japanese, with English as the fallback.
 
-**준비물:** macOS 14.2 이상, Xcode 15.3 이상. Xcode를 처음 설치했다면 한 번 실행해 초기 설정을 마치세요.
+## 1. Build and launch
 
-터미널을 열고 아래 명령어를 순서대로 실행하세요. 이 저장소에는 소스 코드가 들어 있으며, `./build.sh`가 현재 Mac용 앱과 브라우저 확장을 만듭니다.
+You need **macOS 14.2 or later** and **Xcode 15.3 or later**. If you just installed Xcode, open it once to complete setup.
+
+Run these commands in Terminal. The build script creates the app and browser extensions on your Mac.
 
 ```sh
 git clone https://github.com/moohee-lee/VolumeByApp.git
@@ -21,75 +25,75 @@ cd VolumeByApp
 open dist/VolumeByApp.app
 ```
 
-화면 오른쪽 위 메뉴 막대에 **세로 슬라이더 세 개 모양의 아이콘**이 나타나면 실행된 상태입니다. 다음부터는 Finder에서 `dist/VolumeByApp.app`을 더블 클릭하면 됩니다.
+Look for **three vertical sliders** in the menu bar at the top right of your screen. Next time, double-click `dist/VolumeByApp.app` in Finder.
 
-## 2. 앱 볼륨 조절하기
+## 2. Adjust an app’s volume
 
-1. 음악이나 동영상을 재생하고 메뉴 막대에서 **VolumeByApp** 아이콘을 누르세요.
-2. 원하는 앱 아래의 슬라이더를 왼쪽으로 움직이세요. 목록에 앱이 없다면 **모든 앱**을 켜세요.
-3. 처음 볼륨을 낮출 때 macOS가 **시스템 오디오 녹음** 권한을 요청하면 허용하세요. 선택한 앱의 소리를 받아 볼륨을 조절하는 데 필요합니다.
+1. Play music or a video, then click **VolumeByApp** in the menu bar.
+2. Drag the slider under the app’s name. If the app isn’t listed, turn on **All Apps** to see other running apps.
+3. The first time you lower an app’s volume, allow **System Audio Recording** if macOS asks. VolumeByApp needs access to the selected app’s audio to adjust it.
 
-| 원하는 동작 | 누를 곳 |
+| To… | Click… |
 | --- | --- |
-| 잠시 소리 끄기 / 다시 켜기 | 슬라이더 왼쪽 **스피커** |
-| 앱이나 탭 하나만 원래대로 돌리기 | 슬라이더 오른쪽 **원형 화살표** |
-| 모든 앱과 탭을 한 번에 원래대로 돌리기 | 오른쪽 위 **전체 초기화** |
+| Mute or unmute | The **speaker** to the left of the slider |
+| Restore one app or tab | The **circular arrow** to the right of its slider |
+| Restore every app and tab | **Reset All** at the top right |
 
-**100%는 Mac의 최대 음량이 아닙니다.** VolumeByApp이 소리를 줄이지 않고 현재 시스템 볼륨을 그대로 따르는 기본값입니다. 전체 초기화는 종료한 앱의 저장 설정까지 지우지만 Mac의 시스템 볼륨과 브라우저 연결은 바꾸지 않습니다.
+**100% means no reduction, not maximum Mac volume.** The app follows your current system volume. Reset All also clears saved levels for apps that aren’t running. It leaves your Mac’s volume and browser connections intact.
 
-## 3. 브라우저 탭별로 조절하기
+## 3. Adjust individual browser tabs
 
-### 확장 설치
+### Install the extension
 
-VolumeByApp 왼쪽 아래에서 **브라우저 연결**을 누르고, 사용하는 브라우저에 맞게 진행하세요.
+Click **Connect Browser** at the bottom left of VolumeByApp, then follow the steps for your browser.
 
 **Chrome / Edge**
 
-1. **확장 폴더 열기**를 눌러 Finder에서 `Chromium` 폴더를 확인하세요.
-2. 주소창에 Chrome은 `chrome://extensions`, Edge는 `edge://extensions`를 입력하세요.
-3. **개발자 모드**를 켜고 **압축 해제된 확장 프로그램 로드**를 누른 뒤 `Chromium` 폴더 자체를 선택하세요. 설치 후 이 폴더를 옮기거나 삭제하지 마세요.
+1. Click **Open Extension Folder** to locate the `Chromium` folder in Finder.
+2. Enter `chrome://extensions` in Chrome or `edge://extensions` in Edge.
+3. Turn on **Developer mode**, click **Load unpacked**, then select the `Chromium` folder itself. Don’t move or delete the folder after installation.
 
 **Safari**
 
-1. Safari 확장은 앱에 포함되어 있습니다. **Safari → 설정 → 고급**에서 웹 개발자용 기능을 표시하세요.
-2. 로컬 빌드에는 Apple 개발자 서명이 없어 **설정 → 개발자 → 서명되지 않은 확장 프로그램 허용**이 필요합니다. Safari를 재시작하면 다시 허용해야 할 수 있습니다.
-3. **설정 → 확장 프로그램**에서 **VolumeByApp**을 켜세요.
+1. The Safari extension is bundled with the app. In **Safari → Settings → Advanced**, enable **Show features for web developers**.
+2. Local builds don’t have an Apple developer signature. In **Settings → Developer**, enable **Allow unsigned extensions**. You may need to do this again after restarting Safari.
+3. In **Settings → Extensions**, enable **VolumeByApp**.
 
-### 앱과 확장 연결
+### Pair the extension
 
-| Mac 앱에서 | 브라우저 확장에서 |
+| In the Mac app | In the browser extension |
 | :---: | :---: |
-| <img src="docs/screenshots/setup.png" width="388" alt="브라우저 연결 안내 아래의 확장 폴더 열기와 연결 코드 복사 버튼"> | <img src="docs/screenshots/extension.png" width="320" alt="VolumeByApp 확장의 연결 코드 입력란과 연결 버튼"> |
-| **연결 코드 복사** 클릭 | 코드를 붙여넣고 **연결** 클릭 |
+| <img src="docs/screenshots/en/setup.png" width="388" alt="Browser setup panel with Open Extension Folder and Copy Pairing Code buttons"> | <img src="docs/screenshots/en/extension.png" width="320" alt="VolumeByApp popup with the pairing code field and Connect button"> |
+| Click **Copy Pairing Code**. | Paste the code and click **Connect**. |
 
-1. 브라우저 도구 막대에서 **VolumeByApp** 확장 아이콘을 눌러 위와 같이 연결하세요. 브라우저를 여러 개 쓴다면 각각 연결합니다.
-2. 조절할 사이트에 대한 접근을 허용하고, 이미 열려 있던 탭을 새로고침하세요.
-3. 음악이나 동영상을 재생한 뒤 Mac 메뉴 막대에서 VolumeByApp을 여세요. 브라우저 아래의 **미디어 탭**을 펼치고 원하는 탭의 슬라이더를 조절하세요.
+1. Click the **VolumeByApp** extension in your browser toolbar and pair it as shown above. Repeat for each browser you use.
+2. Allow access to the sites you want to control. Reload any tabs that were already open.
+3. Play audio or video, open VolumeByApp in the Mac menu bar, then expand **Media tabs** under the browser and adjust a slider.
 
-탭 볼륨은 **브라우저 앱 볼륨을 기준**으로 합니다. 예를 들어 Chrome이 80%일 때 강의 탭을 100%로 두면 강의에는 Chrome의 80% 설정만 적용됩니다. 피아노 탭만 30%로 낮춰도 강의 소리는 그대로입니다.
+Tab levels are **relative to the browser’s volume**. If Chrome is at 80%, a lecture tab at 100% keeps that 80% level. Lowering the piano tab to 30% affects only the music.
 
-## 자주 묻는 질문
+## FAQ
 
-**권한을 거부했는데 어디서 다시 켜나요?**
+**How do I grant audio access if I denied it earlier?**
 
-**시스템 설정 → 개인정보 보호 및 보안 → 화면 및 시스템 오디오 녹음**에서 VolumeByApp을 허용한 뒤 앱을 다시 실행하세요.
+Open **System Settings → Privacy & Security → Screen & System Audio Recording**, allow VolumeByApp, then relaunch it.
 
-**특정 탭이 보이지 않아요.**
+**Why is a tab missing?**
 
-확장 팝업에 **연결됨**이 표시되는지 확인하세요. 다른 사이트에서 가져온 영상이라면 플레이어를 제공하는 사이트의 접근 권한도 필요합니다. 표준 HTML 오디오·비디오가 없는 웹 게임이나 회의, 브라우저 내부 페이지, 일반 앱의 내부 탭은 개별 조절할 수 없습니다.
+Check that the extension says **Connected**. An embedded player may need permission for its own site. Per-tab control doesn’t cover games or calls that use only Web Audio, internal browser pages, or tabs in non-browser apps.
 
-**설정은 언제까지 유지되나요?**
+**How long do my settings last?**
 
-앱 볼륨은 재실행해도 유지됩니다. 탭 볼륨은 해당 탭을 닫거나 확장 연결을 끊으면 해제됩니다. 브라우저 연결 자체를 지우려면 확장 팝업에서 **연결 해제**를 누르세요.
+App levels survive restarts. A tab’s level resets when you close it or the extension disconnects. To remove the pairing, click **Disconnect** in the extension popup.
 
-**소리나 탭 정보가 외부로 전송되나요?**
+**Does anything leave my Mac?**
 
-오디오는 Mac 안에서만 처리하며 녹음 파일을 만들지 않습니다. 확장은 연결 코드를 확인한 뒤 이 Mac의 앱(`127.0.0.1:47631`)에 미디어 탭 번호, 제목, 재생 상태를 보냅니다. 연결 코드는 다른 사람과 공유하지 마세요.
+VolumeByApp processes audio locally and never saves recordings. After pairing, the extension sends media tab IDs, titles and playback status to the app on this Mac at `127.0.0.1:47631`. Keep your pairing code private.
 
 <details>
-<summary>오디오 지원 범위와 개발자용 테스트</summary>
+<summary>Audio compatibility and developer tests</summary>
 
-앱별 조절은 macOS 기본 출력 기기의 첫 번째 출력 스트림을 사용합니다. 다른 출력 기기를 직접 선택한 앱, 보호된 콘텐츠, 32비트 부동소수점 PCM을 제공하지 않는 기기에서는 동작하지 않을 수 있습니다. 탭별 조절은 웹페이지의 `<audio>`·`<video>` 요소에 적용하므로 플레이어에 표시되는 음량도 바뀔 수 있습니다.
+App controls use the first output stream of the default macOS audio device. Apps routed to a different device, protected content and devices without 32-bit floating-point PCM may not work. Tab controls adjust standard HTML `<audio>` and `<video>` elements, so a player’s own volume indicator may change.
 
 ```sh
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer swift test

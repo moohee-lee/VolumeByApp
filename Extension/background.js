@@ -26,7 +26,7 @@ function setLevel(tab, level) {
     try {
       frame.postMessage({ level });
     } catch (error) {
-      console.warn("VolumeByApp: 프레임 연결 종료", error);
+      console.warn("VolumeByApp: frame disconnected", error);
       tab.frames.delete(frame);
     }
   }
@@ -45,7 +45,7 @@ api.runtime.onConnect.addListener(port => {
   if (port.name !== "media" || !Number.isInteger(sender?.id)) return;
   const id = sender.id;
   const tab = tabs.get(id) ?? { id, level: 100, frames: new Map() };
-  tab.title = sender.title?.slice(0, 160) || `미디어 탭 ${id}`;
+  tab.title = sender.title?.slice(0, 160) || api.i18n.getMessage("mediaTab", String(id));
   tabs.set(id, tab);
   tab.frames.set(port, false);
   port.postMessage({ level: tab.level });
@@ -132,7 +132,7 @@ async function connect() {
         }
       }
     } catch (error) {
-      console.error("VolumeByApp: 연결 메시지 처리 실패", error);
+      console.error("VolumeByApp: failed to process connection message", error);
       ws.close();
     }
   };
@@ -153,4 +153,4 @@ api.runtime.onMessage.addListener((message, sender, reply) => {
   return true;
 });
 
-connect().catch(error => console.error("VolumeByApp: 연결 실패", error));
+connect().catch(error => console.error("VolumeByApp: connection failed", error));

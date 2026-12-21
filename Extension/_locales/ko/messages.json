@@ -1,0 +1,18 @@
+{
+  "language": { "message": "ko" },
+  "description": { "message": "Mac 메뉴 막대에서 미디어 탭별로 볼륨을 조절합니다." },
+  "actionTitle": { "message": "VolumeByApp 연결" },
+  "instructions": { "message": "Mac 메뉴 막대에서 VolumeByApp → 브라우저 연결 → 연결 코드 복사" },
+  "pasteCode": { "message": "연결 코드 붙여넣기" },
+  "connect": { "message": "연결" },
+  "disconnect": { "message": "연결 해제" },
+  "siteAccess": { "message": "사이트 접근을 허용하고 기존 탭을 새로고침하세요. 미디어 탭의 번호, 제목, 재생 상태는 이 Mac의 앱에만 전송합니다." },
+  "unpaired": { "message": "연결 코드가 필요합니다" },
+  "invalid": { "message": "연결 코드가 일치하지 않습니다." },
+  "offline": { "message": "앱을 실행하면 자동으로 다시 연결됩니다." },
+  "connecting": { "message": "연결 중…" },
+  "verified": { "message": "연결 확인 중…" },
+  "ready": { "message": "연결됨 · 미디어 탭 $count$개", "placeholders": { "count": { "content": "$1" } } },
+  "mediaTab": { "message": "미디어 탭 $id$", "placeholders": { "id": { "content": "$1" } } },
+  "extensionError": { "message": "확장 오류: $error$", "placeholders": { "error": { "content": "$1" } } }
+}

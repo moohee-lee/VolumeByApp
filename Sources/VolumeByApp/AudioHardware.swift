@@ -6,11 +6,13 @@ import MixerDSP
 struct AudioFailure: LocalizedError {
     let message: String
     var errorDescription: String? { message }
-    init(_ message: String) { self.message = message }
+    init(_ message: String.LocalizationValue, status: OSStatus? = nil) {
+        self.message = String(localized: message) + (status.map { " (\($0))" } ?? "")
+    }
 }
 
-private func check(_ status: OSStatus, _ action: String) throws {
-    guard status == noErr else { throw AudioFailure("\(action) 실패 (\(status))") }
+private func check(_ status: OSStatus, _ message: String.LocalizationValue) throws {
+    guard status == noErr else { throw AudioFailure(message, status: status) }
 }
 
 extension AudioObjectID {
@@ -22,13 +24,13 @@ extension AudioObjectID {
         let result = withUnsafeMutableBytes(of: &value) {
             AudioObjectGetPropertyData(self, &address, 0, nil, &size, $0.baseAddress!)
         }
-        try check(result, "오디오 속성 읽기")
+        try check(result, "Could not read the audio property.")
         return value
     }
 
     fileprivate func string(_ selector: AudioObjectPropertySelector) throws -> String {
         let ref = try read(selector, Optional<Unmanaged<CFString>>.none)
-        guard let ref else { throw AudioFailure("오디오 속성 값이 없습니다.") }
+        guard let ref else { throw AudioFailure("The audio property has no value.") }
         return ref.takeRetainedValue() as String
     }
 
@@ -37,10 +39,10 @@ extension AudioObjectID {
     ) throws -> [AudioObjectID] {
         var address = AudioObjectPropertyAddress(mSelector: selector, mScope: scope, mElement: 0)
         var size: UInt32 = 0
-        try check(AudioObjectGetPropertyDataSize(self, &address, 0, nil, &size), "오디오 목록 크기 확인")
+        try check(AudioObjectGetPropertyDataSize(self, &address, 0, nil, &size), "Could not get the audio list size.")
         guard size > 0 else { return [] }
         var values = [AudioObjectID](repeating: 0, count: Int(size) / MemoryLayout<AudioObjectID>.size)
-        try check(AudioObjectGetPropertyData(self, &address, 0, nil, &size, &values), "오디오 목록 읽기")
+        try check(AudioObjectGetPropertyData(self, &address, 0, nil, &size, &values), "Could not read the audio list.")
         return Array(values.prefix(Int(size) / MemoryLayout<AudioObjectID>.size))
     }
 }
@@ -53,7 +55,7 @@ struct OutputDevice: Equatable {
 
     static func current() throws -> Self {
         let id = try AudioObjectID(kAudioObjectSystemObject).read(kAudioHardwarePropertyDefaultOutputDevice, UInt32(0))
-        guard id != kAudioObjectUnknown else { throw AudioFailure("기본 출력 기기가 없습니다.") }
+        guard id != kAudioObjectUnknown else { throw AudioFailure("No default output device.") }
         return try Self(
             id: id, uid: id.string(kAudioDevicePropertyDeviceUID),
             name: id.string(kAudioObjectPropertyName),
@@ -140,7 +142,7 @@ final class AudioRoute {
         description.name = "VolumeByApp"
         description.isPrivate = true
         description.muteBehavior = .mutedWhenTapped
-        try check(AudioHardwareCreateProcessTap(description, &tap), "앱 오디오 연결")
+        try check(AudioHardwareCreateProcessTap(description, &tap), "Could not access the app’s audio.")
 
         let spec: [String: Any] = [
             kAudioAggregateDeviceUIDKey: UUID().uuidString,
@@ -158,23 +160,24 @@ final class AudioRoute {
                 ]
             ],
         ]
-        try check(AudioHardwareCreateAggregateDevice(spec as CFDictionary, &device), "출력 경로 생성")
+        try check(
+            AudioHardwareCreateAggregateDevice(spec as CFDictionary, &device), "Could not create the output route.")
         let inputs = try device.ids(kAudioDevicePropertyStreams, scope: kAudioDevicePropertyScopeInput)
         let outputs = try device.ids(kAudioDevicePropertyStreams, scope: kAudioDevicePropertyScopeOutput)
         guard let input = inputs.last, let out = outputs.first,
             try device.ids(kAudioAggregateDevicePropertySubTapList).count == 1
-        else { throw AudioFailure("오디오 스트림을 연결할 수 없습니다.") }
+        else { throw AudioFailure("Could not connect the audio streams.") }
 
         let source = try input.read(kAudioStreamPropertyVirtualFormat, AudioStreamBasicDescription())
         let destination = try out.read(kAudioStreamPropertyVirtualFormat, AudioStreamBasicDescription())
         guard source.isInterleavedFloat, destination.isInterleavedFloat,
             source.mChannelsPerFrame == destination.mChannelsPerFrame,
             source.mSampleRate == destination.mSampleRate
-        else { throw AudioFailure("이 출력 기기의 오디오 형식은 지원하지 않습니다.") }
+        else { throw AudioFailure("This output device’s audio format is not supported.") }
         guard let buffer = MixerCreate(gain, UInt32(inputs.count - 1), source.mChannelsPerFrame)
-        else { throw AudioFailure("오디오 버퍼를 만들 수 없습니다.") }
+        else { throw AudioFailure("Could not create the audio buffer.") }
         state = buffer
-        try check(MixerStart(buffer, device), "오디오 재생")
+        try check(MixerStart(buffer, device), "Could not start playback.")
     }
 
     func setGain(_ gain: Float) {

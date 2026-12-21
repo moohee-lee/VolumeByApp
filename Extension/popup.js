@@ -2,21 +2,21 @@ const api = globalThis.browser ?? chrome;
 const label = document.querySelector("#status");
 const code = document.querySelector("#code");
 const forget = document.querySelector("#forget");
-const messages = {
-  unpaired: "연결 코드가 필요합니다",
-  invalid: "코드가 일치하지 않습니다",
-  offline: "앱을 실행하세요 · 자동 재연결 중",
-  connecting: "연결 중…",
-  verified: "연결 확인 중…"
-};
+document.documentElement.lang = api.i18n.getMessage("language");
+for (const element of document.querySelectorAll("[data-i18n]")) {
+  element.textContent = api.i18n.getMessage(element.dataset.i18n);
+}
+code.placeholder = api.i18n.getMessage("pasteCode");
 
 async function refresh() {
   try {
     const { status, count } = await api.runtime.sendMessage({ type: "status" });
-    label.textContent = status === "ready" ? `연결됨 · 미디어 탭 ${count}개` : messages[status];
+    label.textContent = status === "ready"
+      ? api.i18n.getMessage("ready", String(count))
+      : api.i18n.getMessage(status);
     forget.hidden = status === "unpaired";
   } catch (error) {
-    label.textContent = `확장 오류: ${error.message}`;
+    label.textContent = api.i18n.getMessage("extensionError", error.message);
   }
 }
 
@@ -27,7 +27,7 @@ async function configure(message) {
     code.value = "";
     await refresh();
   } catch (error) {
-    label.textContent = error.message;
+    label.textContent = api.i18n.getMessage("extensionError", error.message);
   }
 }
 

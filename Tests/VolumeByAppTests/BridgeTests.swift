@@ -4,6 +4,23 @@ import XCTest
 @testable import VolumeByApp
 
 final class BridgeTests: XCTestCase {
+    func testUnpackedExtensionUpdatesNestedTranslationsInPlace() throws {
+        let manager = FileManager.default
+        let root = manager.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        let source = root.appendingPathComponent("bundled")
+        let installed = root.appendingPathComponent("installed")
+        let translations = "_locales/ja/messages.json"
+        try manager.createDirectory(at: source.appendingPathComponent("_locales/ja"), withIntermediateDirectories: true)
+        defer { try? manager.removeItem(at: root) }
+
+        for title in ["接続", "ブラウザを接続"] {
+            let messages = try JSONEncoder().encode(["title": ["message": title]])
+            try messages.write(to: source.appendingPathComponent(translations))
+            try installExtension(from: source, to: installed)
+            XCTAssertEqual(try Data(contentsOf: installed.appendingPathComponent(translations)), messages)
+        }
+    }
+
     @MainActor
     func testMediaSessionAndReset() async throws {
         let suite = "MixerTests." + UUID().uuidString

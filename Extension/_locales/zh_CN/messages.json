@@ -1,0 +1,18 @@
+{
+  "language": { "message": "zh-CN" },
+  "description": { "message": "从 Mac 菜单栏单独调节各个媒体标签页的音量。" },
+  "actionTitle": { "message": "连接 VolumeByApp" },
+  "instructions": { "message": "在 Mac 菜单栏中选择 VolumeByApp → 连接浏览器 → 复制连接码。" },
+  "pasteCode": { "message": "粘贴连接码" },
+  "connect": { "message": "连接" },
+  "disconnect": { "message": "断开连接" },
+  "siteAccess": { "message": "请允许访问网站并刷新已打开的标签页。媒体标签页的编号、标题和播放状态仅发送给这台 Mac 上的应用。" },
+  "unpaired": { "message": "需要连接码" },
+  "invalid": { "message": "连接码不匹配。" },
+  "offline": { "message": "打开应用即可自动重新连接。" },
+  "connecting": { "message": "正在连接…" },
+  "verified": { "message": "正在检查连接…" },
+  "ready": { "message": "已连接 · $count$ 个媒体标签页", "placeholders": { "count": { "content": "$1" } } },
+  "mediaTab": { "message": "媒体标签页 $id$", "placeholders": { "id": { "content": "$1" } } },
+  "extensionError": { "message": "扩展程序出错：$error$", "placeholders": { "error": { "content": "$1" } } }
+}

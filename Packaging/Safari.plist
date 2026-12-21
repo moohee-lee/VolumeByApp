@@ -4,6 +4,7 @@
 <dict>
     <key>CFBundleIdentifier</key><string>local.soundmixer.app.tabs</string>
     <key>CFBundleName</key><string>VolumeByApp</string>
+    <key>CFBundleDevelopmentRegion</key><string>en</string>
     <key>CFBundleExecutable</key><string>MixerTabs</string>
     <key>CFBundlePackageType</key><string>XPC!</string>
     <key>CFBundleShortVersionString</key><string>1.0.0</string>
