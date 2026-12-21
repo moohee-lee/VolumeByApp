@@ -1,0 +1,17 @@
+{
+  "manifest_version": 3,
+  "name": "VolumeByApp",
+  "description": "Mac 메뉴 막대에서 미디어 탭별로 볼륨을 조절합니다.",
+  "version": "1.0.0",
+  "permissions": ["storage"],
+  "host_permissions": ["http://*/*", "https://*/*"],
+  "background": { "service_worker": "background.js" },
+  "action": { "default_title": "VolumeByApp 연결", "default_popup": "popup.html" },
+  "content_scripts": [{
+    "matches": ["http://*/*", "https://*/*"],
+    "all_frames": true,
+    "match_about_blank": true,
+    "js": ["media.js"],
+    "run_at": "document_start"
+  }]
+}
